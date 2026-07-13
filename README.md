@@ -1,0 +1,2 @@
+# patagonia-manager
+SISTEMA GESTION PARA CARNICERIAS
