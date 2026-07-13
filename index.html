@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#111111"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Patagonia Manager"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Patagonia Manager</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --text:#151515; --muted:#6b7280;
+  --red:#c62828; --black:#111111; --green:#2e7d32; --amber:#f9a825;
+  --blue:#1565c0; --purple:#6a1b9a; --border:#e5e7eb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:var(--black);color:#fff;padding:20px;position:sticky;top:0;height:100vh}
+.brand{font-size:22px;font-weight:800;margin-bottom:6px}.sub{font-size:12px;color:#c7c7c7;margin-bottom:24px}
+.nav button{width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:12px 14px;border-radius:10px;margin:4px 0;font-size:15px;cursor:pointer}
+.nav button:hover,.nav button.active{background:var(--red)}
+.main{padding:24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.topbar h1{margin:0;font-size:28px}.date{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.card .label{font-size:13px;color:var(--muted)}.card .value{font-size:27px;font-weight:800;margin-top:6px}
+.card.red{border-top:5px solid var(--red)}.card.green{border-top:5px solid var(--green)}.card.blue{border-top:5px solid var(--blue)}.card.amber{border-top:5px solid var(--amber)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px}
+.section{display:none}.section.active{display:block}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid var(--border);text-align:left}
+th{background:#fafafa}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.ok{background:#e8f5e9;color:#1b5e20}.warn{background:#fff3cd;color:#7a4e00}.bad{background:#fdecec;color:#b71c1c}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;margin-top:5px;background:#fff}
+textarea{min-height:90px}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+.btn-primary{background:var(--red);color:#fff}.btn-dark{background:var(--black);color:#fff}
+.actions{display:flex;gap:10px;margin-top:14px}
+.alert-list{display:grid;gap:10px}
+.alert{padding:13px;border-radius:10px;background:#fff3cd;color:#6b4d00}
+.hero{background:linear-gradient(135deg,#111,#333);color:#fff;padding:24px;border-radius:18px}
+.hero h2{margin-top:0}.hero p{color:#ddd}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.quick button{padding:18px;border:0;border-radius:14px;background:#fff;color:#111;font-weight:700;cursor:pointer}
+.metric-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.full{grid-column:1/-1}.positive{color:var(--green)}.negative{color:var(--red)}.summary-box{background:#fafafa;border:1px solid var(--border);border-radius:12px;padding:14px}.toolbar{display:flex;gap:10px;flex-wrap:wrap}.small{font-size:12px}.right{text-align:right}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}
+  .nav{display:grid;grid-template-columns:repeat(2,1fr)}
+  .main{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">PATAGONIA MANAGER</div>
+    <div class="sub">Sistema inteligente para carnicerías</div>
+    <div class="nav">
+      <button class="active" data-target="dashboard">🏠 Dashboard</button>
+      <button data-target="compras">🛒 Compras</button>
+      <button data-target="proveedores">📒 Proveedores</button>
+      <button data-target="empleados">👷 Empleados</button>
+      <button data-target="ventas">💰 Ventas</button>
+      <button data-target="produccion">🥩 Producción</button>
+      <button data-target="stock">📦 Stock</button>
+      <button data-target="caja">💳 Caja</button>
+      <button data-target="clientes">👥 Clientes</button>
+      <button data-target="reportes">📈 Reportes</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="dashboard" class="section active">
+      <div class="topbar">
+        <div><h1>Centro de Control</h1><div class="date">Carnes Patagonia · Haedo</div></div>
+        <button class="btn btn-dark" onclick="resetDemo()">Restablecer demo</button>
+      </div>
+      <div class="cards">
+        <div class="card red"><div class="label">Ventas del día</div><div class="value" id="kpiVentas">$2.480.000</div></div>
+        <div class="card green"><div class="label">Ganancia estimada</div><div class="value" id="kpiGanancia">$615.000</div></div>
+        <div class="card blue"><div class="label">Stock valorizado</div><div class="value">$9.830.000</div></div>
+        <div class="card amber"><div class="label">Alertas activas</div><div class="value">3</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="hero">
+            <h2>Buenos días, Francisco</h2>
+            <p>El sistema detectó tres prioridades para hoy.</p>
+            <div class="quick">
+              <button onclick="go('compras')">Nueva compra</button>
+              <button onclick="go('ventas')">Nueva venta</button>
+              <button onclick="go('produccion')">Nuevo desposte</button>
+              <button onclick="go('caja')">Cerrar caja</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Inteligencia Patagonia</h3>
+          <div class="alert-list">
+            <div class="alert">Quedan menos de 10 kg de vacío.</div>
+            <div class="alert">El pollo rindió 16,7 kg útiles sobre 20 kg facturados.</div>
+            <div class="alert">Hay dos proveedores con saldo pendiente.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compras" class="section">
+      <div class="topbar"><h1>Nueva Compra</h1></div>
+      <div class="card">
+        <div class="form-grid">
+          <div><label>Proveedor<select id="compProveedor"></select></label></div>
+          <div><label>Tipo<select id="compTipo"><option>Media Res</option><option>Cerdo</option><option>Pollo</option><option>Mercadería</option></select></label></div>
+          <div><label>Peso / Cantidad<input id="compPeso" type="number" step="0.01"/></label></div>
+          <div><label>Precio unitario<input id="compPrecio" type="number" step="0.01"/></label></div>
+          <div><label>Forma de pago<select id="compFormaPago"><option>Cuenta corriente</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option></select></label></div>
+          <div><label>Vencimiento<input id="compVencimiento" type="date"/></label></div>
+        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="registrarCompra()">Registrar compra</button></div>
+        <div id="compResultado" class="note"></div>
+      </div>
+    </section>
+
+
+    <section id="proveedores" class="section">
+      <div class="topbar"><div><h1>Proveedores y cuentas corrientes</h1><div class="date">Compras, pagos y saldos pendientes</div></div><button class="btn btn-dark" onclick="exportarProveedoresCSV()">Exportar CSV</button></div>
+      <div class="cards">
+        <div class="card red"><div class="label">Deuda total</div><div class="value" id="provDeudaTotal">$0</div></div>
+        <div class="card green"><div class="label">Pagado este mes</div><div class="value" id="provPagadoMes">$0</div></div>
+        <div class="card blue"><div class="label">Proveedores activos</div><div class="value" id="provActivos">0</div></div>
+        <div class="card amber"><div class="label">Con saldo pendiente</div><div class="value" id="provConDeuda">0</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Alta de proveedor</h3>
+          <div class="form-grid">
+            <div><label>Nombre<input id="provNombre" placeholder="Ej. Pollo Miguel"/></label></div>
+            <div><label>Rubro<select id="provRubro"><option>Carne vacuna</option><option>Pollo</option><option>Cerdo</option><option>Achuras</option><option>Congelados</option><option>Otros</option></select></label></div>
+            <div><label>Teléfono<input id="provTelefono" placeholder="11..."/></label></div>
+            <div><label>Día habitual de pago<select id="provDiaPago"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Sin definir</option></select></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="crearProveedor()">Guardar proveedor</button></div>
+          <div id="provMensaje" class="note"></div>
+        </div>
+        <div class="card">
+          <h3>Registrar pago</h3>
+          <div class="form-grid">
+            <div><label>Proveedor<select id="pagoProveedor"></select></label></div>
+            <div><label>Fecha<input id="pagoFecha" type="date"/></label></div>
+            <div><label>Importe<input id="pagoImporte" type="number" min="0" step="0.01"/></label></div>
+            <div><label>Medio<select id="pagoMedio"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Banco Provincia</option></select></label></div>
+            <div class="full"><label>Detalle<input id="pagoDetalle" placeholder="Ej. pago semanal"/></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="registrarPagoProveedor()">Registrar pago</button></div>
+          <div id="pagoMensaje" class="note"></div>
+        </div>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Estado por proveedor</h3>
+        <table><thead><tr><th>Proveedor</th><th>Rubro</th><th>Compras</th><th>Pagos</th><th>Saldo</th><th>Pago habitual</th><th>Estado</th></tr></thead><tbody id="proveedoresBody"></tbody></table>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Últimos movimientos</h3>
+        <table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Tipo</th><th>Detalle</th><th>Medio</th><th class="right">Importe</th><th></th></tr></thead><tbody id="provMovBody"></tbody></table>
+      </div>
+    </section>
+
+
+    <section id="empleados" class="section">
+      <div class="topbar"><div><h1>Empleados y liquidación semanal</h1><div class="date">Semana de lunes a domingo · pago los lunes</div></div><button class="btn btn-dark" onclick="exportarEmpleadosCSV()">Exportar CSV</button></div>
+      <div class="cards">
+        <div class="card red"><div class="label">Sueldos semanales</div><div class="value" id="empSueldos">$0</div></div>
+        <div class="card amber"><div class="label">Vales y adelantos</div><div class="value" id="empVales">$0</div></div>
+        <div class="card blue"><div class="label">Mercadería retirada</div><div class="value" id="empMercaderia">$0</div></div>
+        <div class="card green"><div class="label">Neto a pagar</div><div class="value" id="empNeto">$0</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Alta y configuración</h3>
+          <div class="form-grid">
+            <div><label>Nombre<input id="empNombre" placeholder="Ej. Esteban"/></label></div>
+            <div><label>Puesto<select id="empPuesto"><option>Carnicero</option><option>Cajera</option><option>Producción</option><option>Reparto</option><option>Otro</option></select></label></div>
+            <div><label>Sueldo semanal<input id="empSueldo" type="number" min="0" step="0.01"/></label></div>
+            <div><label>Día franco<select id="empFranco"><option>Sin definir</option><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="crearEmpleado()">Guardar empleado</button></div>
+          <div id="empMensaje" class="note"></div>
+        </div>
+        <div class="card">
+          <h3>Cargar vale, mercadería o ajuste</h3>
+          <div class="form-grid">
+            <div><label>Empleado<select id="movEmpEmpleado"></select></label></div>
+            <div><label>Fecha<input id="movEmpFecha" type="date"/></label></div>
+            <div><label>Tipo<select id="movEmpTipo"><option value="vale">Vale / adelanto</option><option value="mercaderia">Mercadería</option><option value="bono">Bono</option><option value="descuento">Otro descuento</option></select></label></div>
+            <div><label>Importe<input id="movEmpImporte" type="number" min="0" step="0.01"/></label></div>
+            <div class="full"><label>Detalle<input id="movEmpDetalle" placeholder="Ej. adelanto de efectivo / 2 kg de asado"/></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="registrarMovimientoEmpleado()">Registrar movimiento</button></div>
+          <div id="movEmpMensaje" class="note"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="toolbar">
+          <div><label>Semana<input id="empSemana" type="date" onchange="renderEmpleados()"/></label></div>
+          <div style="align-self:end"><button class="btn btn-primary" onclick="liquidarSemanaCompleta()">Pagar semana completa</button></div>
+        </div>
+        <div class="note">Elegí cualquier fecha de la semana. El sistema calcula automáticamente desde el lunes hasta el domingo.</div>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Liquidación por empleado</h3>
+        <table><thead><tr><th>Empleado</th><th>Puesto</th><th>Sueldo</th><th>Vales</th><th>Mercadería</th><th>Bonos</th><th>Neto</th><th>Estado</th><th></th></tr></thead><tbody id="empleadosBody"></tbody></table>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Movimientos de la semana</h3>
+        <table><thead><tr><th>Fecha</th><th>Empleado</th><th>Tipo</th><th>Detalle</th><th class="right">Importe</th><th></th></tr></thead><tbody id="empMovBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="ventas" class="section">
+      <div class="topbar"><h1>Nueva Venta</h1></div>
+      <div class="card">
+        <div class="form-grid">
+          <div><label>Producto<select id="ventaProducto"><option>Asado</option><option>Vacío</option><option>Nalga</option><option>Suprema</option><option>Bondiola</option></select></label></div>
+          <div><label>Cantidad kg<input id="ventaKg" type="number" step="0.01"/></label></div>
+          <div><label>Precio por kg<input id="ventaPrecio" type="number" step="1"/></label></div>
+          <div><label>Medio de pago<select id="ventaMedio"><option>Efectivo</option><option>Mercado Pago</option><option>Transferencia</option><option>Débito</option><option>Crédito</option></select></label></div>
+        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="registrarVenta()">Registrar venta</button></div>
+        <div id="ventaResultado" class="note"></div>
+      </div>
+    </section>
+
+    <section id="produccion" class="section">
+      <div class="topbar"><h1>Producción y Desposte</h1></div>
+      <div class="cards">
+        <div class="card red"><div class="label">Media Res</div><div class="value">119 kg</div><div class="note">Peso variable entre 65 y 150 kg.</div></div>
+        <div class="card amber"><div class="label">Cerdo</div><div class="value">44 kg</div><div class="note">Desposte completo por lote.</div></div>
+        <div class="card blue"><div class="label">Pollo facturado</div><div class="value">20 kg</div><div class="note">Peso útil real aproximado: 16,7 kg.</div></div>
+        <div class="card green"><div class="label">Rendimiento</div><div class="value">83,5%</div><div class="note">Ejemplo del cajón de pollo.</div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="form-grid">
+          <div><label>Motor<select><option>Media Res</option><option>Cerdo</option><option>Pollo</option></select></label></div>
+          <div><label>ID de lote<input placeholder="MR-2026-0001"/></label></div>
+          <div><label>Peso entrada<input type="number" step="0.01"/></label></div>
+          <div><label>Responsable<select><option>Esteban</option><option>Facundo</option><option>Mauro</option><option>Francisco</option></select></label></div>
+        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="alert('Lote de producción creado en el prototipo.')">Crear lote</button></div>
+      </div>
+    </section>
+
+    <section id="stock" class="section">
+      <div class="topbar"><div><h1>Stock inteligente</h1><div class="date">Existencias, costos y alertas de reposición</div></div><button class="btn btn-dark" onclick="exportarStockCSV()">Exportar CSV</button></div>
+      <div class="cards">
+        <div class="card blue"><div class="label">Productos activos</div><div class="value" id="stockProductos">0</div></div>
+        <div class="card green"><div class="label">Stock total</div><div class="value" id="stockKg">0 kg</div></div>
+        <div class="card red"><div class="label">Stock valorizado</div><div class="value" id="stockValor">$0</div></div>
+        <div class="card amber"><div class="label">Alertas de reposición</div><div class="value" id="stockAlertas">0</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Alta de producto</h3>
+          <div class="form-grid">
+            <div><label>Producto<input id="stockNombre" placeholder="Ej. Vacío"/></label></div>
+            <div><label>Categoría<select id="stockCategoria"><option>Carne vacuna</option><option>Pollo</option><option>Cerdo</option><option>Achuras</option><option>Preparados</option><option>Congelados</option><option>Otros</option></select></label></div>
+            <div><label>Unidad<select id="stockUnidad"><option>kg</option><option>unidad</option><option>caja</option></select></label></div>
+            <div><label>Stock mínimo<input id="stockMinimo" type="number" min="0" step="0.01" value="5"/></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="crearProducto()">Guardar producto</button></div>
+          <div id="stockMensaje" class="note"></div>
+        </div>
+        <div class="card">
+          <h3>Movimiento de stock</h3>
+          <div class="form-grid">
+            <div><label>Producto<select id="stockProductoMov"></select></label></div>
+            <div><label>Fecha<input id="stockFecha" type="date"/></label></div>
+            <div><label>Tipo<select id="stockTipoMov"><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="ajuste_pos">Ajuste positivo</option><option value="ajuste_neg">Ajuste negativo</option></select></label></div>
+            <div><label>Cantidad<input id="stockCantidad" type="number" min="0" step="0.01"/></label></div>
+            <div><label>Costo unitario<input id="stockCosto" type="number" min="0" step="0.01" placeholder="Solo entradas"/></label></div>
+            <div><label>Detalle<input id="stockDetalle" placeholder="Ej. compra / merma / venta"/></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="registrarMovimientoStock()">Registrar movimiento</button></div>
+          <div id="stockMovMensaje" class="note"></div>
+        </div>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Estado actual</h3>
+        <table><thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Costo prom.</th><th>Valor</th><th>Mínimo</th><th>Estado</th></tr></thead><tbody id="stockBody"></tbody></table>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Últimos movimientos</h3>
+        <table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Detalle</th><th>Cantidad</th><th>Costo</th><th></th></tr></thead><tbody id="stockMovBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="caja" class="section">
+      <div class="topbar"><div><h1>Caja diaria</h1><div class="date" id="cajaFecha"></div></div><button class="btn btn-dark" onclick="exportarCaja()">Exportar respaldo</button></div>
+      <div class="cards">
+        <div class="card red"><div class="label">Venta total</div><div class="value" id="cajaVentaTotal">$0</div></div>
+        <div class="card green"><div class="label">Efectivo teórico</div><div class="value" id="cajaEfectivoTeorico">$0</div></div>
+        <div class="card blue"><div class="label">Medios electrónicos</div><div class="value" id="cajaElectronicos">$0</div></div>
+        <div class="card amber"><div class="label">Gastos y pagos</div><div class="value" id="cajaGastos">$0</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Cargar movimiento</h3>
+          <div class="form-grid">
+            <div><label>Fecha<input id="movFecha" type="date"/></label></div>
+            <div><label>Turno<select id="movTurno"><option>Mañana</option><option>Tarde</option></select></label></div>
+            <div><label>Tipo<select id="movTipo"><option value="venta">Venta</option><option value="gasto">Gasto</option><option value="pago_proveedor">Pago a proveedor</option><option value="retiro">Retiro de efectivo</option><option value="ingreso">Otro ingreso</option></select></label></div>
+            <div><label>Medio<select id="movMedio"><option>Efectivo</option><option>Mercado Pago QR</option><option>Mercado Pago Débito</option><option>Mercado Pago Crédito</option><option>Banco Provincia</option><option>Transferencia</option></select></label></div>
+            <div><label>Importe<input id="movImporte" type="number" min="0" step="0.01" placeholder="0"/></label></div>
+            <div><label>Detalle<input id="movDetalle" placeholder="Ej. venta mostrador / pago JF"/></label></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="guardarMovimiento()">Guardar movimiento</button><button class="btn btn-dark" onclick="limpiarDia()">Limpiar día</button></div>
+          <div id="movMensaje" class="note"></div>
+        </div>
+        <div class="card">
+          <h3>Cierre de efectivo</h3>
+          <label>Efectivo contado<input id="efectivoContado" type="number" min="0" step="0.01" placeholder="0" oninput="renderCaja()"/></label>
+          <div class="metric-line"><span>Efectivo inicial</span><strong id="cajaInicial">$0</strong></div>
+          <div class="metric-line"><span>Efectivo teórico final</span><strong id="cajaTeoricoFinal">$0</strong></div>
+          <div class="metric-line"><span>Diferencia</span><strong id="cajaDiferencia">$0</strong></div>
+          <div class="actions"><button class="btn btn-primary" onclick="cerrarCaja()">Cerrar caja del día</button></div>
+          <div id="cierreEstado" class="note"></div>
+        </div>
+      </div>
+      <div class="card table-wrap" style="margin-top:16px">
+        <h3>Movimientos del día</h3>
+        <table><thead><tr><th>Hora</th><th>Turno</th><th>Tipo</th><th>Medio</th><th>Detalle</th><th class="right">Importe</th><th></th></tr></thead><tbody id="movimientosBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="clientes" class="section">
+      <div class="topbar"><h1>Clientes y Pedidos</h1></div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Cliente</th><th>Última compra</th><th>Total gastado</th><th>Favorito</th><th>Segmento</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>Juan Pérez</td><td>Hace 4 días</td><td>$620.000</td><td>Vacío</td><td><span class="badge ok">VIP</span></td><td>Beneficio exclusivo</td></tr>
+            <tr><td>María López</td><td>Hace 35 días</td><td>$210.000</td><td>Suprema</td><td><span class="badge warn">Dormido</span></td><td>Enviar promoción</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reportes" class="section">
+      <div class="topbar"><h1>Reportes</h1></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Resumen semanal</h3>
+          <div class="metric-line"><span>Ventas</span><strong>$18.250.000</strong></div>
+          <div class="metric-line"><span>Ganancia</span><strong>$4.120.000</strong></div>
+          <div class="metric-line"><span>Margen</span><strong>22,6%</strong></div>
+          <div class="metric-line"><span>Kg vendidos</span><strong>1.024 kg</strong></div>
+        </div>
+        <div class="card">
+          <h3>Salud del negocio</h3>
+          <div class="value" style="font-size:54px;color:var(--green)">88/100</div>
+          <div class="note">Buen estado general. Prioridad: reponer vacío.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const buttons=[...document.querySelectorAll('.nav button')];
+const sections=[...document.querySelectorAll('.section')];
+const STORAGE_KEY='patagonia_manager_v02';
+const hoy=()=>new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+db.movimientos=db.movimientos||[]; db.cierres=db.cierres||{}; db.efectivoInicial=Number(db.efectivoInicial)||0; db.proveedores=db.proveedores||[]; db.movimientosProveedor=db.movimientosProveedor||[]; db.empleados=db.empleados||[]; db.movimientosEmpleado=db.movimientosEmpleado||[]; db.liquidaciones=db.liquidaciones||[]; db.productos=db.productos||[]; db.movimientosStock=db.movimientosStock||[];
+if(!db.productos.length){db.productos=[{id:201,nombre:'Asado',categoria:'Carne vacuna',unidad:'kg',minimo:20},{id:202,nombre:'Vacío',categoria:'Carne vacuna',unidad:'kg',minimo:10},{id:203,nombre:'Nalga',categoria:'Carne vacuna',unidad:'kg',minimo:15},{id:204,nombre:'Suprema',categoria:'Pollo',unidad:'kg',minimo:15},{id:205,nombre:'Pata muslo',categoria:'Pollo',unidad:'kg',minimo:15},{id:206,nombre:'Bondiola',categoria:'Cerdo',unidad:'kg',minimo:10}];save();}
+if(!db.empleados.length){db.empleados=[{id:101,nombre:'Esteban',puesto:'Carnicero',sueldo:0,franco:'Miércoles'},{id:102,nombre:'Facundo',puesto:'Carnicero',sueldo:0,franco:'Lunes'},{id:103,nombre:'Mauro',puesto:'Carnicero',sueldo:0,franco:'Jueves'},{id:104,nombre:'Laura',puesto:'Cajera',sueldo:0,franco:'Sin definir'},{id:105,nombre:'Cecilia',puesto:'Cajera',sueldo:0,franco:'Sin definir'}];save();}
+if(!db.proveedores.length){db.proveedores=[{id:1,nombre:'Pollo Miguel',rubro:'Pollo',telefono:'',diaPago:'Lunes'},{id:2,nombre:'JF',rubro:'Carne vacuna',telefono:'',diaPago:'Lunes'},{id:3,nombre:'Achuras Abel',rubro:'Achuras',telefono:'',diaPago:'Lunes'}];save();}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+function go(id){sections.forEach(s=>s.classList.toggle('active',s.id===id));buttons.forEach(b=>b.classList.toggle('active',b.dataset.target===id));window.scrollTo(0,0);if(id==='caja')renderCaja();if(id==='proveedores')renderProveedores();if(id==='empleados')renderEmpleados();if(id==='stock')renderStock();if(id==='compras')llenarSelectProveedores();}
+buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.target)));
+function money(n){return '$'+Math.round(Number(n)||0).toLocaleString('es-AR')}
+function registrarCompra(){const proveedorId=Number(document.getElementById('compProveedor').value);const p=Number(document.getElementById('compPeso').value||0);const u=Number(document.getElementById('compPrecio').value||0);const total=p*u;const forma=document.getElementById('compFormaPago').value;if(!proveedorId||total<=0){document.getElementById('compResultado').textContent='Elegí un proveedor e ingresá cantidad y precio.';return;}const prov=db.proveedores.find(x=>x.id===proveedorId);const tipo=document.getElementById('compTipo').value;db.movimientosProveedor.push({id:Date.now(),proveedorId,fecha:hoy(),tipo:'compra',importe:total,detalle:tipo+' · '+p+' unidades/kg',medio:forma,vencimiento:document.getElementById('compVencimiento').value||''});let prod=db.productos.find(x=>x.nombre.toLowerCase()===tipo.toLowerCase());if(!prod){prod={id:Date.now()+50,nombre:tipo,categoria:'Otros',unidad:'kg',minimo:5};db.productos.push(prod);}db.movimientosStock.push({id:Date.now()+51,productoId:prod.id,fecha:hoy(),tipo:'entrada',cantidad:p,costo:u,detalle:'Compra a '+prov.nombre});if(forma!=='Cuenta corriente'){db.movimientosProveedor.push({id:Date.now()+1,proveedorId,fecha:hoy(),tipo:'pago',importe:total,detalle:'Pago al contado de compra',medio:forma});if(forma==='Efectivo'){db.movimientos.push({id:Date.now()+2,fecha:hoy(),hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:'Mañana',tipo:'pago_proveedor',medio:'Efectivo',importe:total,detalle:'Pago a '+prov.nombre});}}save();document.getElementById('compResultado').textContent='Compra registrada por '+money(total)+' a '+prov.nombre+'. Stock y saldo actualizados.';renderProveedores();renderStock();}
+function registrarVenta(){const kg=Number(document.getElementById('ventaKg').value||0);const precio=Number(document.getElementById('ventaPrecio').value||0);const total=kg*precio;document.getElementById('ventaResultado').textContent='Venta registrada por '+money(total)+'. También podés cargarla en Caja para probar el cierre diario.';}
+function resetDemo(){if(confirm('¿Restablecer todos los datos guardados en este navegador?')){localStorage.removeItem(STORAGE_KEY);location.reload();}}
+function tipoLabel(t){return ({venta:'Venta',gasto:'Gasto',pago_proveedor:'Pago proveedor',retiro:'Retiro',ingreso:'Otro ingreso'})[t]||t;}
+function guardarMovimiento(){const fecha=document.getElementById('movFecha').value||hoy();const importe=Number(document.getElementById('movImporte').value||0);if(importe<=0){document.getElementById('movMensaje').textContent='Ingresá un importe mayor a cero.';return;}db.movimientos.push({id:Date.now(),fecha,hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:document.getElementById('movTurno').value,tipo:document.getElementById('movTipo').value,medio:document.getElementById('movMedio').value,importe,detalle:document.getElementById('movDetalle').value.trim()});save();document.getElementById('movImporte').value='';document.getElementById('movDetalle').value='';document.getElementById('movMensaje').textContent='Movimiento guardado correctamente.';renderCaja();}
+function borrarMovimiento(id){db.movimientos=db.movimientos.filter(m=>m.id!==id);save();renderCaja();}
+function resumenDia(fecha){const ms=db.movimientos.filter(m=>m.fecha===fecha);const ventas=ms.filter(m=>m.tipo==='venta').reduce((a,m)=>a+m.importe,0);const electronicos=ms.filter(m=>m.tipo==='venta'&&m.medio!=='Efectivo').reduce((a,m)=>a+m.importe,0);const ventasEfectivo=ms.filter(m=>m.tipo==='venta'&&m.medio==='Efectivo').reduce((a,m)=>a+m.importe,0);const salidasEfectivo=ms.filter(m=>['gasto','pago_proveedor','retiro'].includes(m.tipo)&&m.medio==='Efectivo').reduce((a,m)=>a+m.importe,0);const ingresosEfectivo=ms.filter(m=>m.tipo==='ingreso'&&m.medio==='Efectivo').reduce((a,m)=>a+m.importe,0);const gastos=ms.filter(m=>['gasto','pago_proveedor','retiro'].includes(m.tipo)).reduce((a,m)=>a+m.importe,0);const teorico=(Number(db.efectivoInicial)||0)+ventasEfectivo+ingresosEfectivo-salidasEfectivo;return{ms,ventas,electronicos,gastos,teorico};}
+function renderCaja(){const fecha=document.getElementById('movFecha').value||hoy();const r=resumenDia(fecha);document.getElementById('cajaFecha').textContent=new Date(fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('cajaVentaTotal').textContent=money(r.ventas);document.getElementById('cajaEfectivoTeorico').textContent=money(r.teorico);document.getElementById('cajaElectronicos').textContent=money(r.electronicos);document.getElementById('cajaGastos').textContent=money(r.gastos);document.getElementById('cajaInicial').textContent=money(db.efectivoInicial);document.getElementById('cajaTeoricoFinal').textContent=money(r.teorico);const contado=Number(document.getElementById('efectivoContado').value||0);const dif=contado-r.teorico;const el=document.getElementById('cajaDiferencia');el.textContent=money(dif);el.className=dif===0?'positive':(dif<0?'negative':'positive');document.getElementById('movimientosBody').innerHTML=r.ms.length?r.ms.slice().reverse().map(m=>`<tr><td>${m.hora}</td><td>${m.turno}</td><td>${tipoLabel(m.tipo)}</td><td>${m.medio}</td><td>${m.detalle||'-'}</td><td class="right"><strong>${money(m.importe)}</strong></td><td><button class="btn" onclick="borrarMovimiento(${m.id})">Eliminar</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">Todavía no hay movimientos cargados para esta fecha.</td></tr>';const cierre=db.cierres[fecha];document.getElementById('cierreEstado').textContent=cierre?'Caja cerrada: contado '+money(cierre.contado)+' · diferencia '+money(cierre.diferencia):'Caja abierta.';}
+function cerrarCaja(){const fecha=document.getElementById('movFecha').value||hoy();const r=resumenDia(fecha);const contado=Number(document.getElementById('efectivoContado').value||0);db.cierres[fecha]={fecha,teorico:r.teorico,contado,diferencia:contado-r.teorico,cerradoEn:new Date().toISOString()};save();renderCaja();}
+function limpiarDia(){const fecha=document.getElementById('movFecha').value||hoy();if(confirm('¿Eliminar todos los movimientos del '+fecha+'?')){db.movimientos=db.movimientos.filter(m=>m.fecha!==fecha);delete db.cierres[fecha];save();renderCaja();}}
+function exportarCaja(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='patagonia-manager-respaldo-'+hoy()+'.json';a.click();URL.revokeObjectURL(a.href);}
+
+function llenarSelectProveedores(){const opts=db.proveedores.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');['compProveedor','pagoProveedor'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts||'<option value="">Sin proveedores</option>';});}
+function crearProveedor(){const nombre=document.getElementById('provNombre').value.trim();if(!nombre){document.getElementById('provMensaje').textContent='Ingresá el nombre del proveedor.';return;}if(db.proveedores.some(p=>p.nombre.toLowerCase()===nombre.toLowerCase())){document.getElementById('provMensaje').textContent='Ese proveedor ya existe.';return;}db.proveedores.push({id:Date.now(),nombre,rubro:document.getElementById('provRubro').value,telefono:document.getElementById('provTelefono').value.trim(),diaPago:document.getElementById('provDiaPago').value});save();document.getElementById('provNombre').value='';document.getElementById('provTelefono').value='';document.getElementById('provMensaje').textContent='Proveedor guardado.';llenarSelectProveedores();renderProveedores();}
+function registrarPagoProveedor(){const proveedorId=Number(document.getElementById('pagoProveedor').value);const importe=Number(document.getElementById('pagoImporte').value||0);const fecha=document.getElementById('pagoFecha').value||hoy();const medio=document.getElementById('pagoMedio').value;if(!proveedorId||importe<=0){document.getElementById('pagoMensaje').textContent='Elegí proveedor e ingresá un importe.';return;}const prov=db.proveedores.find(p=>p.id===proveedorId);db.movimientosProveedor.push({id:Date.now(),proveedorId,fecha,tipo:'pago',importe,detalle:document.getElementById('pagoDetalle').value.trim()||'Pago a proveedor',medio});if(medio==='Efectivo'){db.movimientos.push({id:Date.now()+1,fecha,hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:'Mañana',tipo:'pago_proveedor',medio:'Efectivo',importe,detalle:'Pago a '+prov.nombre});}save();document.getElementById('pagoImporte').value='';document.getElementById('pagoDetalle').value='';document.getElementById('pagoMensaje').textContent='Pago registrado y saldo actualizado.';renderProveedores();}
+function saldoProveedor(id){const ms=db.movimientosProveedor.filter(m=>m.proveedorId===id);const compras=ms.filter(m=>m.tipo==='compra').reduce((a,m)=>a+m.importe,0);const pagos=ms.filter(m=>m.tipo==='pago').reduce((a,m)=>a+m.importe,0);return{compras,pagos,saldo:compras-pagos};}
+function borrarMovProveedor(id){db.movimientosProveedor=db.movimientosProveedor.filter(m=>m.id!==id);save();renderProveedores();}
+function renderProveedores(){llenarSelectProveedores();const mes=hoy().slice(0,7);let deuda=0,pagadoMes=0,conDeuda=0;const filas=db.proveedores.map(p=>{const s=saldoProveedor(p.id);deuda+=Math.max(0,s.saldo);if(s.saldo>0)conDeuda++;pagadoMes+=db.movimientosProveedor.filter(m=>m.proveedorId===p.id&&m.tipo==='pago'&&m.fecha.slice(0,7)===mes).reduce((a,m)=>a+m.importe,0);return `<tr><td><strong>${p.nombre}</strong><div class="small">${p.telefono||''}</div></td><td>${p.rubro}</td><td>${money(s.compras)}</td><td>${money(s.pagos)}</td><td><strong class="${s.saldo>0?'negative':'positive'}">${money(s.saldo)}</strong></td><td>${p.diaPago}</td><td><span class="badge ${s.saldo>0?'warn':'ok'}">${s.saldo>0?'PENDIENTE':'AL DÍA'}</span></td></tr>`;}).join('');document.getElementById('provDeudaTotal').textContent=money(deuda);document.getElementById('provPagadoMes').textContent=money(pagadoMes);document.getElementById('provActivos').textContent=db.proveedores.length;document.getElementById('provConDeuda').textContent=conDeuda;document.getElementById('proveedoresBody').innerHTML=filas||'<tr><td colspan="7">Sin proveedores.</td></tr>';document.getElementById('provMovBody').innerHTML=db.movimientosProveedor.slice().sort((a,b)=>b.id-a.id).slice(0,30).map(m=>{const p=db.proveedores.find(x=>x.id===m.proveedorId);return `<tr><td>${m.fecha}</td><td>${p?p.nombre:'-'}</td><td>${m.tipo==='compra'?'Compra':'Pago'}</td><td>${m.detalle||'-'}</td><td>${m.medio||'-'}</td><td class="right"><strong>${money(m.importe)}</strong></td><td><button class="btn" onclick="borrarMovProveedor(${m.id})">Eliminar</button></td></tr>`;}).join('')||'<tr><td colspan="7">Todavía no hay movimientos.</td></tr>';document.getElementById('provDeudaTotal')&&(document.querySelector('.alert-list .alert:last-child').textContent='Hay '+conDeuda+' proveedores con saldo pendiente.');}
+
+function semanaRango(fecha){const d=new Date((fecha||hoy())+'T12:00:00');const day=d.getDay();const diff=day===0?-6:1-day;const lunes=new Date(d);lunes.setDate(d.getDate()+diff);const domingo=new Date(lunes);domingo.setDate(lunes.getDate()+6);return{inicio:lunes.toISOString().slice(0,10),fin:domingo.toISOString().slice(0,10)};}
+function llenarSelectEmpleados(){const opts=db.empleados.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');const el=document.getElementById('movEmpEmpleado');if(el)el.innerHTML=opts||'<option value="">Sin empleados</option>';}
+function crearEmpleado(){const nombre=document.getElementById('empNombre').value.trim();const sueldo=Number(document.getElementById('empSueldo').value||0);if(!nombre){document.getElementById('empMensaje').textContent='Ingresá el nombre del empleado.';return;}db.empleados.push({id:Date.now(),nombre,puesto:document.getElementById('empPuesto').value,sueldo,franco:document.getElementById('empFranco').value});save();document.getElementById('empNombre').value='';document.getElementById('empSueldo').value='';document.getElementById('empMensaje').textContent='Empleado guardado.';renderEmpleados();}
+function registrarMovimientoEmpleado(){const empleadoId=Number(document.getElementById('movEmpEmpleado').value);const importe=Number(document.getElementById('movEmpImporte').value||0);if(!empleadoId||importe<=0){document.getElementById('movEmpMensaje').textContent='Elegí empleado e ingresá un importe.';return;}const tipo=document.getElementById('movEmpTipo').value;const fecha=document.getElementById('movEmpFecha').value||hoy();const emp=db.empleados.find(e=>e.id===empleadoId);db.movimientosEmpleado.push({id:Date.now(),empleadoId,fecha,tipo,importe,detalle:document.getElementById('movEmpDetalle').value.trim()});if(tipo==='vale'){db.movimientos.push({id:Date.now()+1,fecha,hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:'Mañana',tipo:'gasto',medio:'Efectivo',importe,detalle:'Vale a '+emp.nombre});}save();document.getElementById('movEmpImporte').value='';document.getElementById('movEmpDetalle').value='';document.getElementById('movEmpMensaje').textContent='Movimiento registrado.';renderEmpleados();}
+function liquidacionEmpleado(id,inicio,fin){const e=db.empleados.find(x=>x.id===id);const ms=db.movimientosEmpleado.filter(m=>m.empleadoId===id&&m.fecha>=inicio&&m.fecha<=fin);const vales=ms.filter(m=>m.tipo==='vale'||m.tipo==='descuento').reduce((a,m)=>a+m.importe,0);const mercaderia=ms.filter(m=>m.tipo==='mercaderia').reduce((a,m)=>a+m.importe,0);const bonos=ms.filter(m=>m.tipo==='bono').reduce((a,m)=>a+m.importe,0);const neto=Math.max(0,Number(e.sueldo||0)-vales-mercaderia+bonos);const pago=db.liquidaciones.find(l=>l.empleadoId===id&&l.inicio===inicio);return{e,ms,vales,mercaderia,bonos,neto,pago};}
+function pagarEmpleado(id){const r=semanaRango(document.getElementById('empSemana').value||hoy());const l=liquidacionEmpleado(id,r.inicio,r.fin);if(l.pago){alert('Esta liquidación ya fue pagada.');return;}db.liquidaciones.push({id:Date.now(),empleadoId:id,inicio:r.inicio,fin:r.fin,importe:l.neto,fechaPago:hoy()});if(l.neto>0){db.movimientos.push({id:Date.now()+1,fecha:hoy(),hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:'Mañana',tipo:'gasto',medio:'Efectivo',importe:l.neto,detalle:'Sueldo semanal '+l.e.nombre});}save();renderEmpleados();}
+function liquidarSemanaCompleta(){const r=semanaRango(document.getElementById('empSemana').value||hoy());let total=0;db.empleados.forEach(e=>{const l=liquidacionEmpleado(e.id,r.inicio,r.fin);if(!l.pago){db.liquidaciones.push({id:Date.now()+e.id,empleadoId:e.id,inicio:r.inicio,fin:r.fin,importe:l.neto,fechaPago:hoy()});total+=l.neto;}});if(total>0)db.movimientos.push({id:Date.now()+999,fecha:hoy(),hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),turno:'Mañana',tipo:'gasto',medio:'Efectivo',importe:total,detalle:'Pago de sueldos semana '+r.inicio});save();renderEmpleados();}
+function borrarMovEmpleado(id){db.movimientosEmpleado=db.movimientosEmpleado.filter(m=>m.id!==id);save();renderEmpleados();}
+function editarSueldo(id){const e=db.empleados.find(x=>x.id===id);const v=prompt('Sueldo semanal de '+e.nombre, e.sueldo||0);if(v===null)return;e.sueldo=Math.max(0,Number(v)||0);save();renderEmpleados();}
+function renderEmpleados(){llenarSelectEmpleados();const fecha=document.getElementById('empSemana').value||hoy();const r=semanaRango(fecha);let sueldos=0,vales=0,merc=0,neto=0;const filas=db.empleados.map(e=>{const l=liquidacionEmpleado(e.id,r.inicio,r.fin);sueldos+=Number(e.sueldo||0);vales+=l.vales;merc+=l.mercaderia;neto+=l.neto;return `<tr><td><strong>${e.nombre}</strong><div class="small">Franco: ${e.franco}</div></td><td>${e.puesto}</td><td>${money(e.sueldo)} <button class="btn small" onclick="editarSueldo(${e.id})">Editar</button></td><td>${money(l.vales)}</td><td>${money(l.mercaderia)}</td><td>${money(l.bonos)}</td><td><strong>${money(l.neto)}</strong></td><td><span class="badge ${l.pago?'ok':'warn'}">${l.pago?'PAGADO':'PENDIENTE'}</span></td><td>${l.pago?'':'<button class="btn btn-primary" onclick="pagarEmpleado('+e.id+')">Pagar</button>'}</td></tr>`;}).join('');document.getElementById('empSueldos').textContent=money(sueldos);document.getElementById('empVales').textContent=money(vales);document.getElementById('empMercaderia').textContent=money(merc);document.getElementById('empNeto').textContent=money(neto);document.getElementById('empleadosBody').innerHTML=filas||'<tr><td colspan="9">Sin empleados.</td></tr>';const ms=db.movimientosEmpleado.filter(m=>m.fecha>=r.inicio&&m.fecha<=r.fin).sort((a,b)=>b.id-a.id);document.getElementById('empMovBody').innerHTML=ms.map(m=>{const e=db.empleados.find(x=>x.id===m.empleadoId);const lbl={vale:'Vale',mercaderia:'Mercadería',bono:'Bono',descuento:'Descuento'}[m.tipo]||m.tipo;return `<tr><td>${m.fecha}</td><td>${e?e.nombre:'-'}</td><td>${lbl}</td><td>${m.detalle||'-'}</td><td class="right"><strong>${money(m.importe)}</strong></td><td><button class="btn" onclick="borrarMovEmpleado(${m.id})">Eliminar</button></td></tr>`;}).join('')||'<tr><td colspan="6">No hay movimientos en esta semana.</td></tr>';}
+
+function llenarSelectStock(){const el=document.getElementById('stockProductoMov');if(el)el.innerHTML=db.productos.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');}
+function crearProducto(){const nombre=document.getElementById('stockNombre').value.trim();if(!nombre){document.getElementById('stockMensaje').textContent='Ingresá un nombre de producto.';return;}if(db.productos.some(p=>p.nombre.toLowerCase()===nombre.toLowerCase())){document.getElementById('stockMensaje').textContent='Ese producto ya existe.';return;}db.productos.push({id:Date.now(),nombre,categoria:document.getElementById('stockCategoria').value,unidad:document.getElementById('stockUnidad').value,minimo:Number(document.getElementById('stockMinimo').value||0)});save();document.getElementById('stockNombre').value='';document.getElementById('stockMensaje').textContent='Producto guardado.';renderStock();}
+function registrarMovimientoStock(){const productoId=Number(document.getElementById('stockProductoMov').value);const cantidad=Number(document.getElementById('stockCantidad').value||0);if(!productoId||cantidad<=0){document.getElementById('stockMovMensaje').textContent='Elegí producto e ingresá una cantidad.';return;}db.movimientosStock.push({id:Date.now(),productoId,fecha:document.getElementById('stockFecha').value||hoy(),tipo:document.getElementById('stockTipoMov').value,cantidad,costo:Number(document.getElementById('stockCosto').value||0),detalle:document.getElementById('stockDetalle').value.trim()});save();document.getElementById('stockCantidad').value='';document.getElementById('stockCosto').value='';document.getElementById('stockDetalle').value='';document.getElementById('stockMovMensaje').textContent='Movimiento registrado.';renderStock();}
+function resumenProducto(id){const ms=db.movimientosStock.filter(m=>m.productoId===id);let stock=0,valor=0;ms.sort((a,b)=>a.id-b.id).forEach(m=>{if(['entrada','ajuste_pos'].includes(m.tipo)){const c=Number(m.costo||0);stock+=m.cantidad;if(c>0)valor+=m.cantidad*c;}else{const costoProm=stock>0?valor/stock:0;stock-=m.cantidad;valor-=m.cantidad*costoProm;}if(stock<0)stock=0;if(valor<0)valor=0;});return{stock,valor,costo:stock>0?valor/stock:0};}
+function borrarMovStock(id){db.movimientosStock=db.movimientosStock.filter(m=>m.id!==id);save();renderStock();}
+function renderStock(){llenarSelectStock();let total=0,valor=0,alertas=0;const filas=db.productos.map(p=>{const r=resumenProducto(p.id);total+=r.stock;valor+=r.valor;const estado=r.stock<=0?['bad','SIN STOCK']:r.stock<=p.minimo?['warn','REPONER']:['ok','OK'];if(r.stock<=p.minimo)alertas++;return `<tr><td><strong>${p.nombre}</strong></td><td>${p.categoria}</td><td>${r.stock.toLocaleString('es-AR',{maximumFractionDigits:2})} ${p.unidad}</td><td>${money(r.costo)}</td><td>${money(r.valor)}</td><td>${p.minimo} ${p.unidad}</td><td><span class="badge ${estado[0]}">${estado[1]}</span></td></tr>`;}).join('');document.getElementById('stockProductos').textContent=db.productos.length;document.getElementById('stockKg').textContent=total.toLocaleString('es-AR',{maximumFractionDigits:2})+' kg/u';document.getElementById('stockValor').textContent=money(valor);document.getElementById('stockAlertas').textContent=alertas;document.getElementById('stockBody').innerHTML=filas||'<tr><td colspan="7">Sin productos.</td></tr>';document.getElementById('stockMovBody').innerHTML=db.movimientosStock.slice().sort((a,b)=>b.id-a.id).slice(0,40).map(m=>{const p=db.productos.find(x=>x.id===m.productoId);const lbl={entrada:'Entrada',salida:'Salida',ajuste_pos:'Ajuste +',ajuste_neg:'Ajuste -'}[m.tipo]||m.tipo;return `<tr><td>${m.fecha}</td><td>${p?p.nombre:'-'}</td><td>${lbl}</td><td>${m.detalle||'-'}</td><td>${m.cantidad}</td><td>${m.costo?money(m.costo):'-'}</td><td><button class="btn" onclick="borrarMovStock(${m.id})">Eliminar</button></td></tr>`;}).join('')||'<tr><td colspan="7">Todavía no hay movimientos.</td></tr>';const kpi=document.querySelector('#dashboard .card.blue .value');if(kpi)kpi.textContent=money(valor);const alertKpi=document.querySelector('#dashboard .card.amber .value');if(alertKpi)alertKpi.textContent=alertas;}
+function exportarStockCSV(){const rows=[['Fecha','Producto','Tipo','Detalle','Cantidad','Costo unitario']];db.movimientosStock.forEach(m=>{const p=db.productos.find(x=>x.id===m.productoId);rows.push([m.fecha,p?p.nombre:'',m.tipo,m.detalle||'',m.cantidad,m.costo||0]);});const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-'+hoy()+'.csv';a.click();URL.revokeObjectURL(a.href);}
+
+function exportarEmpleadosCSV(){const rows=[['Fecha','Empleado','Tipo','Detalle','Importe']];db.movimientosEmpleado.forEach(m=>{const e=db.empleados.find(x=>x.id===m.empleadoId);rows.push([m.fecha,e?e.nombre:'',m.tipo,m.detalle||'',m.importe]);});const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='empleados-'+hoy()+'.csv';a.click();URL.revokeObjectURL(a.href);}
+
+function exportarProveedoresCSV(){const rows=[['Fecha','Proveedor','Tipo','Detalle','Medio','Importe']];db.movimientosProveedor.forEach(m=>{const p=db.proveedores.find(x=>x.id===m.proveedorId);rows.push([m.fecha,p?p.nombre:'',m.tipo,m.detalle||'',m.medio||'',m.importe]);});const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='proveedores-'+hoy()+'.csv';a.click();URL.revokeObjectURL(a.href);}
+
+document.getElementById('stockFecha').value=hoy();document.getElementById('movFecha').value=hoy();document.getElementById('movFecha').addEventListener('change',renderCaja);document.getElementById('pagoFecha').value=hoy();document.getElementById('movEmpFecha').value=hoy();document.getElementById('empSemana').value=hoy();llenarSelectProveedores();llenarSelectEmpleados();renderCaja();renderProveedores();renderEmpleados();renderStock();
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{})); }
+</script>
+</body>
+</html>
